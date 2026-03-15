@@ -1,6 +1,6 @@
 # DELTA: Automated Repair of Deep Learning Test Scripts
 
-**DELTA (DEep Learning library Test script repAir)** is the official implementation of our ICSE 2026 paper:
+**DELTA (DEep Learning library Test script repAir)** is the official implementation of our ISSTA 2026 paper:
 > _“Automated Test Script Repair of Deep Learning Library Testing”_
 
 ## 1.Description
