@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>深度学习库测试脚本自动修复系统</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="product-mark" aria-hidden="true">Δ</div>
+    <div class="product-name">
+      <strong>基于大语言模型的深度学习库测试脚本自动修复系统</strong>
+      <span>DELTA · 本地项目工作台</span>
+    </div>
+    <div class="header-end">
+      <span class="version">V1.0</span>
+      <span class="connection" id="connection">正在读取项目</span>
+    </div>
+  </header>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="workspace-label">工作空间</div>
+      <div class="workspace-name">DELTA-main</div>
+      <nav aria-label="功能导航" id="navigation">
+        <button data-view="files" class="nav-item active"><span>01</span>测试资料准备</button>
+        <button data-view="errors" class="nav-item"><span>02</span>自动错误分析</button>
+        <button data-view="inputs" class="nav-item"><span>03</span>输入缺失预修复</button>
+        <button data-view="scripts" class="nav-item"><span>04</span>修复脚本生成</button>
+        <button data-view="rounds" class="nav-item"><span>05</span>多轮修复与验证</button>
+        <button data-view="results" class="nav-item"><span>06</span>结果检查与归档</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="small-label">当前资料来源</div>
+        <strong>项目现有文件</strong>
+        <p>展示实际目录和已保存记录</p>
+        <button class="text-button" id="refresh-project">重新读取资料</button>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="breadcrumb">工作空间 <span>/</span> <span id="breadcrumb-name">测试资料准备</span></div>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" id="page-step">STEP 01 · PREPARATION</p>
+          <h1 id="page-title">测试资料准备与格式归一化</h1>
+          <p id="page-description" class="description"></p>
+        </div>
+        <button class="button secondary" id="download-summary">导出当前资料摘要</button>
+      </div>
+      <div class="notice" role="note">
+        <span class="notice-dot"></span>
+        <span>功能展示界面 · 读取项目现有资料，不执行模型调用或修复任务</span>
+      </div>
+      <section data-panel="files" class="view-panel">
+        <div class="section-toolbar">
+          <div class="segmented" id="source-tabs">
+            <button data-directory="input_files" class="selected">待处理资料</button>
+            <button data-directory="output_files">已保存结果</button>
+            <button data-directory="gpt_input">待修复目录</button>
+          </div>
+          <div class="toolbar-actions">
+            <label class="search-label"><span>筛选</span><input id="file-search" placeholder="输入模型文件名"></label>
+            <button class="button" id="choose-files">检查本地文件配对</button>
+            <input id="local-files" type="file" accept=".h5,.pkl" multiple hidden>
+          </div>
+        </div>
+        <div class="metrics" id="file-metrics"></div>
+        <div class="surface">
+          <div class="surface-heading"><h2>模型与输入文件</h2><span id="file-directory" class="path-label">input_files/</span></div>
+          <table class="data-table">
+            <thead><tr><th>模型名称</th><th>模型文件</th><th>配套输入</th><th>文件大小</th><th>配对检查</th></tr></thead>
+            <tbody id="file-table"></tbody>
+          </table>
+          <div class="table-foot" id="file-foot"></div>
+        </div>
+        <div class="guidance-row">
+          <div><h3>统一资料格式</h3><p>模型使用 .h5，输入使用同名 .pkl。配对检查只确认文件是否对应。</p></div>
+          <div><h3>来源转换</h3><p>MUFFIN：mfh5.py 与 mfpkl.py；名称整理：namedel.py。</p></div>
+        </div>
+      </section>
+      <section data-panel="errors" class="view-panel" hidden>
+        <div class="section-toolbar">
+          <div class="segmented" id="error-round-tabs"><button data-error-round="initial" class="selected">初始错误记录</button><button data-error-round="second">第一轮后记录</button></div>
+          <span class="path-label" id="error-source">error_info.json</span>
+        </div>
+        <div class="metrics" id="error-metrics"></div>
+        <div class="split-view">
+          <div class="surface group-list">
+            <div class="surface-heading"><h2>错误分组</h2><span>按类别和归一化消息</span></div>
+            <div id="error-groups"></div>
+          </div>
+          <div class="surface detail-panel">
+            <div class="surface-heading"><h2 id="error-detail-title">错误详情</h2><span id="error-type" class="badge"></span></div>
+            <div class="detail-content">
+              <h3>运行错误信息</h3><pre id="error-message" class="log-block"></pre>
+              <h3>关联模型</h3><ul id="error-models" class="file-list"></ul>
+              <p class="boundary">分类结果用于修复分组，不直接判定深度学习库缺陷。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section data-panel="inputs" class="view-panel" hidden>
+        <div class="process-strip" id="input-process"></div>
+        <div class="split-view">
+          <div class="surface group-list">
+            <div class="surface-heading"><h2>输入缺失记录</h2><span>No Input Error</span></div>
+            <div id="missing-input-list"></div>
+          </div>
+          <div class="surface detail-panel">
+            <div class="surface-heading"><h2>输入生成与验证</h2><span class="badge neutral">预修复路径</span></div>
+            <div class="detail-content">
+              <dl class="definition-list" id="input-details"></dl>
+              <div class="code-heading"><h3>项目保存的输入生成函数</h3><button class="text-button" data-copy="input-code">复制代码</button></div>
+              <pre id="input-code" class="code-block"></pre>
+              <p class="boundary">输入函数为项目现有样例；缺失记录与当前目录状态需分别核对。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section data-panel="scripts" class="view-panel" hidden>
+        <div class="section-toolbar">
+          <div class="segmented" id="script-round-tabs"><button data-script-round="repairs" class="selected">第一轮 repairs/</button><button data-script-round="repairs2">第二轮 repairs2/</button></div>
+          <button class="button secondary" id="download-script">下载选中脚本</button>
+        </div>
+        <div class="split-view">
+          <div class="surface group-list">
+            <div class="surface-heading"><h2>已保存修复脚本</h2><span id="script-count"></span></div>
+            <div id="script-list"></div>
+            <div class="inner-note"><h3>生成约定</h3><p>按错误组生成 build_fixed_model 函数；同组模型共享候选脚本，之后进行执行验证。</p></div>
+          </div>
+          <div class="surface detail-panel">
+            <div class="surface-heading"><h2 id="script-title">修复代码</h2><button class="text-button" data-copy="script-code">复制代码</button></div>
+            <div class="detail-content"><div class="file-meta" id="script-meta"></div><pre id="script-code" class="code-block large"></pre><p class="boundary">代码展示来自实际 .py 文件，不能仅依据文件存在认定修复通过。</p></div>
+          </div>
+        </div>
+      </section>
+      <section data-panel="rounds" class="view-panel" hidden>
+        <div class="metrics" id="round-metrics"></div>
+        <div class="surface">
+          <div class="surface-heading"><h2>两轮处理流程</h2><span>run_full_pipeline</span></div>
+          <div class="round-timeline" id="round-timeline"></div>
+        </div>
+        <div class="surface spaced">
+          <div class="surface-heading"><h2>验证判据与状态去向</h2><span>加载与预测执行</span></div>
+          <table class="data-table"><thead><tr><th>检查环节</th><th>通过条件</th><th>未通过处理</th></tr></thead><tbody id="validation-table"></tbody></table>
+          <div class="table-foot">流程图展示程序调度顺序，当前页面未触发真实修复或模型验证。</div>
+        </div>
+      </section>
+      <section data-panel="results" class="view-panel" hidden>
+        <div class="metrics" id="result-metrics"></div>
+        <div class="surface">
+          <div class="surface-heading"><h2>结果目录与产物</h2><span>以目录当前文件为准</span></div>
+          <table class="data-table"><thead><tr><th>目录</th><th>产物类型</th><th>文件数量</th><th>检查说明</th></tr></thead><tbody id="artifact-table"></tbody></table>
+        </div>
+        <div class="surface spaced">
+          <div class="surface-heading"><h2>结果复核</h2><button class="text-button" id="show-output-files">查看结果文件</button></div>
+          <div class="review-checks" id="review-checks"></div>
+          <div class="table-foot">目录统计包含历史文件及初始即通过对象，不能直接当作本批次净修复率。</div>
+        </div>
+      </section>
+      <footer class="main-footer"><span id="status-text">本地资料读取中</span><span>模型 · 输入 · 错误分组 · 两轮修复</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
